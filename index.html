@@ -36,7 +36,7 @@
     </div>
 
     <script>
-        const MAX_VIOLATIONS = 3;
+        const MAX_VIOLATIONS = 3; // Ganti angka 3 ini sesuai batas pelanggaran yang diinginkan
         let violations = parseInt(localStorage.getItem('exam_violations')) || 0;
         let deviceId = localStorage.getItem('exam_device_id');
         if (!deviceId) {
@@ -53,12 +53,31 @@
             document.getElementById('device-info').innerHTML = `ID Perangkat Terkunci: ${deviceId}<br>Info Sistem: ${isMobile} (${window.innerWidth}x${window.innerHeight})`;
         }
         if (violations >= MAX_VIOLATIONS) { lockExam(); }
-        document.addEventListener("visibilitychange", function() {
-            if (document.hidden && violations < MAX_VIOLATIONS) {
+
+        function recordViolation(alasan) {
+            if (violations < MAX_VIOLATIONS) {
                 violations++;
                 localStorage.setItem('exam_violations', violations);
-                if (violations >= MAX_VIOLATIONS) { lockExam(); } 
-                else { alert(`PERINGATAN! Anda terdeteksi meninggalkan halaman ujian. Pelanggaran: ${violations}/${MAX_VIOLATIONS}`); }
+                if (violations >= MAX_VIOLATIONS) { 
+                    lockExam(); 
+                } else { 
+                    alert(`PERINGATAN! ${alasan}\nPelanggaran: ${violations}/${MAX_VIOLATIONS}`); 
+                }
+            }
+        }
+
+        // 1. Deteksi pindah tab / buka aplikasi lain / minimize
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden) {
+                recordViolation("Anda terdeteksi meninggalkan halaman ujian.");
+            }
+        });
+
+        // 2. Deteksi split-screen (layar terbelah)
+        let initialWidth = window.innerWidth;
+        window.addEventListener("resize", function() {
+            if (window.innerWidth < initialWidth * 0.8) {
+                recordViolation("Anda terdeteksi menggunakan layar terbelah (Split Screen).");
             }
         });
     </script>
