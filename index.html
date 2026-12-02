@@ -1,0 +1,67 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 Sumatif Akhir Semester Ganjil 2026</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
+        iframe { width: 100%; height: 100%; border: none; }
+        #lock-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #e60000; color: white; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 20px; box-sizing: border-box; z-index: 9999;
+        }
+        h1 { font-size: 28px; margin-bottom: 20px; text-transform: uppercase; }
+        p { font-size: 16px; line-height: 1.5; max-width: 500px; font-weight: bold; }
+        .violation-count { margin: 20px 0; font-weight: normal; font-size: 16px; }
+        .device-box {
+            background-color: #990000; padding: 15px 25px; border-radius: 8px;
+            font-family: monospace; font-size: 13px; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <iframe id="exam-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSfJQwB5WEnx6gzFGpSEVhQ42K1uUZVF_-57Pea62KfhqveljQ/viewform?usp=dialog"></iframe>
+
+    <div id="lock-screen">
+        <h1>UJIAN TERKUNCI<br>PERMANEN</h1>
+        <p>BATAS MAKSIMUM PELANGGARAN TELAH DICAPAI. PERANGKAT INI TELAH DIBLOKIR DARI AKSES SOAL. SILAKAN MELAPOR KE PENGAWAS UNTUK MENGIKUTI UJIAN SUSULAN!</p>
+        <div class="violation-count">Jumlah Pelanggaran: <span id="v-count">0</span>/<span id="v-max">3</span></div>
+        <div class="device-box" id="device-info"></div>
+    </div>
+
+    <script>
+        const MAX_VIOLATIONS = 3;
+        let violations = parseInt(localStorage.getItem('exam_violations')) || 0;
+        let deviceId = localStorage.getItem('exam_device_id');
+        if (!deviceId) {
+            deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+            localStorage.setItem('exam_device_id', deviceId);
+        }
+        const lockScreen = document.getElementById('lock-screen');
+        function lockExam() {
+            document.getElementById('exam-frame').style.display = 'none';
+            lockScreen.style.display = 'flex';
+            document.getElementById('v-count').innerText = violations;
+            document.getElementById('v-max').innerText = MAX_VIOLATIONS;
+            const isMobile = /Mobi|Android/i.test(navigator.userAgent) ? "HP / Tablet" : "PC / Laptop";
+            document.getElementById('device-info').innerHTML = `ID Perangkat Terkunci: ${deviceId}<br>Info Sistem: ${isMobile} (${window.innerWidth}x${window.innerHeight})`;
+        }
+        if (violations >= MAX_VIOLATIONS) { lockExam(); }
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden && violations < MAX_VIOLATIONS) {
+                violations++;
+                localStorage.setItem('exam_violations', violations);
+                if (violations >= MAX_VIOLATIONS) { lockExam(); } 
+                else { alert(`PERINGATAN! Anda terdeteksi meninggalkan halaman ujian. Pelanggaran: ${violations}/${MAX_VIOLATIONS}`); }
+            }
+        });
+    </script>
+</body>
+</html>
+
